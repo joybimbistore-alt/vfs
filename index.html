@@ -270,7 +270,7 @@ nav a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--blue
 </section>
 </div>
 <div class="pg" id="p-quote" hidden>
-<section><div class="contact"><div><h1 tabindex="-1">Get a quote</h1><p class="lead">Tell us about your shot. Your email app will open with the details ready to send, and we reply with a fixed price within 24 hours.</p><ul class="dept"><li>Fixed price<span>No surprise charges</span></li><li>Reply time<span>Within 24 hours</span></li><li>Revisions<span>Included in every package</span></li><li>Privacy<span>NDA available on request</span></li></ul></div><form id="f" novalidate>
+<section><div class="contact"><div><h1 tabindex="-1">Get a quote</h1><p class="lead">Tell us about your shot. Your request goes straight to our inbox, and we reply with a fixed price within 24 hours.</p><ul class="dept"><li>Fixed price<span>No surprise charges</span></li><li>Reply time<span>Within 24 hours</span></li><li>Revisions<span>Included in every package</span></li><li>Privacy<span>NDA available on request</span></li></ul></div><form id="f" novalidate>
       <div class="row">
         <label>Name<input id="n" required autocomplete="name"></label>
         <label>Email<input id="e" type="email" required autocomplete="email"></label>
@@ -287,11 +287,11 @@ nav a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--blue
       <label>Project details<textarea id="m" required placeholder="Describe the shot, the look you want and where footage can be downloaded."></textarea></label>
       <p id="msg" role="status" aria-live="polite"></p>
       <button class="btn" type="submit">Request my quote</button>
-      <p class="note">Your email app opens with this enquiry filled in. Nothing is stored on this page.</p>
+      <p class="note">Your request is sent straight to our inbox. We reply within 24 hours.</p>
     </form></div></section>
 </div>
 <div class="pg" id="p-contact" hidden>
-<section><h1 tabindex="-1">Contact</h1><p class="lead">Questions, partnerships or work with us? Message the right team and we’ll reply within 24 hours.</p><div class="contact" style="margin-top:32px"><div><ul class="dept"><li>Film and series<span>film@framewavevfx.com</span></li><li>Advertising<span>ads@framewavevfx.com</span></li><li>Careers and freelancers<span>talent@framewavevfx.com</span></li><li>Everything else<span>hello@framewavevfx.com</span></li></ul><p class="lead" style="margin-top:22px">Studio hours: Monday to Friday, 9:00 to 18:00.</p><p style="margin-top:20px"><a class="btn" href="#quote">Need pricing? Get a quote</a></p></div><form id="f2" novalidate><div class="row"><label>Name<input id="n2" autocomplete="name"></label><label>Email<input id="e2" type="email" autocomplete="email"></label></div><label>Who should we send this to?<select id="t2"><option value="film@framewavevfx.com">Film and series</option><option value="ads@framewavevfx.com">Advertising</option><option value="talent@framewavevfx.com">Careers and freelancers</option><option value="hello@framewavevfx.com">Everything else</option></select></label><label>Message<textarea id="m2"></textarea></label><p id="msg2" role="status" aria-live="polite"></p><button class="btn" type="submit">Send message</button></form></div></section>
+<section><h1 tabindex="-1">Contact</h1><p class="lead">Questions, partnerships or work with us? Message the right team and we’ll reply within 24 hours.</p><div class="contact" style="margin-top:32px"><div><ul class="dept"><li>Film and series<span>film@framewavevfx.com</span></li><li>Advertising<span>ads@framewavevfx.com</span></li><li>Careers and freelancers<span>talent@framewavevfx.com</span></li><li>Everything else<span>hello@framewavevfx.com</span></li></ul><p class="lead" style="margin-top:22px">Studio hours: Monday to Friday, 9:00 to 18:00.</p><p style="margin-top:20px"><a class="btn" href="#quote">Need pricing? Get a quote</a></p></div><form id="f2" novalidate><div class="row"><label>Name<input id="n2" autocomplete="name"></label><label>Email<input id="e2" type="email" autocomplete="email"></label></div><label>Who should we send this to?<select id="t2"><option>Film and series</option><option>Advertising</option><option>Careers and freelancers</option><option>Everything else</option></select></label><label>Message<textarea id="m2"></textarea></label><p id="msg2" role="status" aria-live="polite"></p><button class="btn" type="submit">Send message</button></form></div></section>
 </div>
 </main>
 
@@ -320,19 +320,27 @@ var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
  btns.forEach(function(b){b.addEventListener("click",function(){clearInterval(auto)})});
 })();
 document.querySelectorAll("[data-plan]").forEach(function(a){a.addEventListener("click",function(){document.getElementById("p").value=a.dataset.plan})});
-document.getElementById("f").addEventListener("submit",function(ev){
-  ev.preventDefault();
-  var g=function(i){return document.getElementById(i).value.trim()},msg=document.getElementById("msg");
-  if(!g("n")||!g("e")||!/^\S+@\S+\.\S+$/.test(g("e"))||!g("m")){msg.style.color="#d12f4a";msg.textContent="Add your name, a valid email and the project details, then send again.";return}
-  var body="Name: "+g("n")+"\nEmail: "+g("e")+"\nService: "+g("s")+"\nPackage: "+g("p")+"\nBudget: "+g("b")+"\nShots: "+g("c")+"\nDeadline: "+(g("d")||"Flexible")+"\n\n"+g("m");
-  msg.style.color="";msg.textContent="Opening your email app…";
-  window.location.href="mailto:hello@framewavevfx.com?subject="+encodeURIComponent("Quote request from "+g("n"))+"&body="+encodeURIComponent(body);
-});
+var INBOX="joybimbi.store@gmail.com";
+function sendForm(form,fields,subject){
+  var m=form.querySelector("[role=status]"),btn=form.querySelector("button[type=submit]");
+  var ok=function(i){return form.querySelector(i).value.trim()};
+  m.style.color="";m.textContent="Sending…";btn.disabled=true;
+  var d={_subject:subject,_template:"table",_captcha:"false"};for(var k in fields)d[k]=fields[k];
+  fetch("https://formsubmit.co/ajax/"+INBOX,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(d)})
+  .then(function(r){return r.json()}).then(function(j){if(String(j.success)!=="true")throw 0;
+    m.style.color="var(--green)";m.textContent="Thank you. Your message was sent and we’ll reply within 24 hours.";form.reset();btn.disabled=false})
+  .catch(function(){var body=Object.keys(fields).map(function(k){return k+": "+fields[k]}).join("\n");
+    m.style.color="";m.textContent="Opening your email app…";btn.disabled=false;
+    location.href="mailto:"+INBOX+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body)});
+}
+document.getElementById("f").addEventListener("submit",function(ev){ev.preventDefault();
+  var f=this,g=function(i){return document.getElementById(i).value.trim()},m=document.getElementById("msg");
+  if(!g("n")||!/^\S+@\S+\.\S+$/.test(g("e"))||!g("m")){m.style.color="#d12f4a";m.textContent="Add your name, a valid email and the project details, then send again.";return}
+  sendForm(f,{Name:g("n"),Email:g("e"),Service:g("s"),Package:g("p"),Budget:g("b"),Shots:g("c"),Deadline:g("d")||"Flexible",Details:g("m")},"Quote request from "+g("n"))});
 document.getElementById("f2").addEventListener("submit",function(ev){ev.preventDefault();
-  var g=function(i){return document.getElementById(i).value.trim()},m=document.getElementById("msg2");
+  var f=this,g=function(i){return document.getElementById(i).value.trim()},m=document.getElementById("msg2");
   if(!g("n2")||!/^\S+@\S+\.\S+$/.test(g("e2"))||!g("m2")){m.style.color="#d12f4a";m.textContent="Add your name, a valid email and a message, then send again.";return}
-  m.style.color="";m.textContent="Opening your email app…";
-  location.href="mailto:"+g("t2")+"?subject="+encodeURIComponent("Message from "+g("n2"))+"&body="+encodeURIComponent("Name: "+g("n2")+"\nEmail: "+g("e2")+"\n\n"+g("m2"))});
+  sendForm(f,{Name:g("n2"),Email:g("e2"),"Send to":g("t2"),Message:g("m2")},"Message for "+g("t2")+" from "+g("n2"))});
 (function(){var src=document.querySelectorAll("#p-work .grid4 video"),tiles=document.querySelectorAll(".rail .rt");src.forEach(function(v,i){var t=tiles[i];if(!t)return;var c=v.cloneNode(false);c.removeAttribute("controls");c.muted=true;c.setAttribute("muted","");c.loop=true;c.setAttribute("aria-hidden","true");c.tabIndex=-1;t.insertBefore(c,t.firstChild)})})();
 (function(){var v=document.querySelector(".viewer"),h=document.querySelector(".hero");if(!v||!h||rm)return;h.addEventListener("pointermove",function(e){var r=h.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;v.style.transform="perspective(900px) rotateY("+(x*8)+"deg) rotateX("+(-y*6)+"deg)"});h.addEventListener("pointerleave",function(){v.style.transform=""})})();
 var PG=["home","services","work","pricing","quote","contact"],TT={home:"Framewave VFX: visual effects for film, ads and social",services:"Services · Framewave VFX",work:"Our work · Framewave VFX",pricing:"Packages · Framewave VFX",quote:"Get a quote · Framewave VFX",contact:"Contact · Framewave VFX"},first=true;
